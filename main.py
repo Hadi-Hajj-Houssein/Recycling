@@ -15,7 +15,7 @@ from models.requests import Request
 from routers.recyclables_in import router as recyclables_router
 from routers.recycling import router as dashboard_router
 from routers import company_decline_request, signup, login, company_signup, company_selection, user_requests,me, logout, company_user_requests , company_accept_request, company_decline_request,company_pending_pickups
-
+from functionalities.geocoding import router as geocoding_router# geocoding router for reverse geocoding
 
 Base.metadata.create_all(bind=engine)
 
@@ -54,7 +54,7 @@ app.include_router(dashboard_router)
 app.include_router(user_requests.router)
 app.include_router(me.router)
 app.include_router(logout.router)
-
+app.include_router(geocoding_router)  # geocoding router for reverse geocoding
 
 app.include_router(company_user_requests.router)
 app.include_router(company_decline_request.router, prefix="/company")

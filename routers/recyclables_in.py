@@ -13,7 +13,6 @@ from typing import Optional
 from datetime import datetime
 router = APIRouter(prefix="/recyclables", tags=["recyclables"])
 class ItemIn(BaseModel):
-    """Shape of data the frontend sends (POST / PUT body)."""
     type:      str
     name:      str
     desc:      Optional[str] = ""
@@ -125,12 +124,13 @@ def get_items(
 def create_item(
     payload:      ItemIn,
     db:           Session = Depends(get_db),
-    current_user: int     = Depends(get_curr_user_id),
+    current_user_id: int     = Depends(get_curr_user_id),
 ):
     _validate(payload)
+    print("TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTCreating item for user_id:", current_user_id)
 
     item = Recyclable_Item(
-        user_id   = current_user,
+        user_id   = current_user_id,
         type      = payload.type,
         name      = payload.name,
         desc      = payload.desc or "",
@@ -143,7 +143,7 @@ def create_item(
     db.add(item)
     db.commit()
     db.refresh(item)
-    _sync_summary(db, current_user)
+    _sync_summary(db, current_user_id)
     return item
 
 
@@ -152,11 +152,11 @@ def update_item(
     item_id:      int,
     payload:      ItemIn,
     db:           Session = Depends(get_db),
-    current_user: int     = Depends(get_curr_user_id),
+    current_user_id: int     = Depends(get_curr_user_id),
 ):
     item = db.query(Recyclable_Item).filter(
         Recyclable_Item.id      == item_id,
-        Recyclable_Item.user_id == current_user,
+        Recyclable_Item.user_id == current_user_id,
     ).first()
 
     if not item:
@@ -173,7 +173,7 @@ def update_item(
 
     db.commit()
     db.refresh(item)
-    _sync_summary(db, current_user)
+    _sync_summary(db, current_user_id)
     return item
 
 
@@ -181,11 +181,11 @@ def update_item(
 def delete_item(
     item_id:      int,
     db:           Session = Depends(get_db),
-    current_user: int     = Depends(get_curr_user_id),
+    current_user_id: int     = Depends(get_curr_user_id),
 ):
     item = db.query(Recyclable_Item).filter(
         Recyclable_Item.id      == item_id,
-        Recyclable_Item.user_id == current_user,
+        Recyclable_Item.user_id == current_user_id,
     ).first()
 
     if not item:
@@ -193,7 +193,7 @@ def delete_item(
 
     db.delete(item)
     db.commit()
-    _sync_summary(db, current_user)
+    _sync_summary(db, current_user_id)
 
     
 @router.put("/recyclables/{item_id}")

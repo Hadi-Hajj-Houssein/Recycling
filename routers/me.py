@@ -8,6 +8,9 @@ from functionalities.auth import get_curr_user_id
 from typing import Optional
 from pydantic import BaseModel
 from passlib.context import CryptContext
+from pydantic import Field
+from typing import Annotated
+
 router = APIRouter()
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -31,7 +34,9 @@ class UserUpdate(BaseModel):
     phone_number: Optional[str] = None
     status: Optional[str] = None
     scheduled_date: Optional[datetime] = None
-    #location: Optional[str] = None
+    location: Optional[str] = None
+    latitude: Annotated[float, Field(ge=-90, le=90)]
+    longitude: Annotated[float, Field(ge=-180, le=180)]
 
 class PassChange(BaseModel):
     current_password: str
@@ -50,7 +55,9 @@ def get_me(user_id: int = Depends(get_curr_user_id), db: Session = Depends(get_d
             "phone_number": user.phone_number,
             #"status": user.status,
             #"scheduled_date": user.scheduled_date,
-            #"location": user.location
+            "location": user.location,
+            "latitude": user.latitude,
+            "longitude": user.longitude,
         }
     else:
         if company:
@@ -80,6 +87,17 @@ def update_me(user_data: UserUpdate, user_id: int = Depends(get_curr_user_id), d
 
     if user_data.phone_number is not None:
         user.phone_number = user_data.phone_number
+    if user_data.location is not None:
+        user.location = user_data.location
+
+    # latitude/longitude always travel together with location from the frontend,
+    # including as null (e.g. right after the user hand-edits the location text).
+    # Assign directly rather than "if not None" — otherwise a manually typed
+    # location keeps whatever GPS coordinates were detected earlier, silently
+    # mismatched.
+    user.latitude = user_data.latitude
+    user.longitude = user_data.longitude
+
     db.commit()
     db.refresh(user)
     return {
@@ -90,7 +108,9 @@ def update_me(user_data: UserUpdate, user_id: int = Depends(get_curr_user_id), d
         "phone_number": user.phone_number,
         #"status": user.status,
         #"scheduled_date": user.scheduled_date,
-        #"location": user.location
+        "location": user.location,
+        "latitude": user.latitude,
+        "longitude": user.longitude,
     }
 
 

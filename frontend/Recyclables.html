@@ -10,29 +10,6 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
-/* :root {
-  --sidebar-width: 260px;
-  --sidebar-collapsed: 76px;
-  --topbar-height: 70px;
-  --bg-primary: #060e09;
-  --bg-secondary: #0a1a0f;
-  --bg-card: rgba(255,255,255,0.025);
-  --bg-card-hover: rgba(46,204,113,0.04);
-  --border: rgba(255,255,255,0.06);
-  --border-hover: rgba(46,204,113,0.15);
-  --green: #2ecc71;
-  --green-dark: #27ae60;
-  --green-glow: rgba(46,204,113,0.3);
-  --text-primary: #ffffff;
-  --text-secondary: rgba(255,255,255,0.6);
-  --text-muted: rgba(255,255,255,0.35);
-  --blue: #3498db;
-  --yellow: #f1c40f;
-  --orange: #e67e22;
-  --red: #e74c3c;
-  --purple: #9b59b6;
-  --teal: #1abc9c;
-} */
 body { font-family:'Poppins',sans-serif; background:var(--bg-primary); color:var(--text-primary); min-height:100vh; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
 
 /* SIDEBAR */
@@ -217,6 +194,32 @@ body { font-family:'Poppins',sans-serif; background:var(--bg-primary); color:var
 /* NEW: Hidden datetime input until scheduled is selected */
 .form-group.date-group { display: none; }
 .form-group.date-group.show { display: block; }
+
+/* Company picker */
+.company-search-wrap { position: relative; }
+.company-search-wrap .form-input { padding-right: 38px; }
+.company-search-wrap .company-search-icon {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); font-size: 12px; pointer-events: none; transition: color 0.2s;
+}
+.company-search-wrap:focus-within .company-search-icon { color: var(--green); }
+.company-dropdown {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+  background: #0d1f12; border: 1px solid var(--border); border-radius: 12px;
+  max-height: 190px; overflow-y: auto; z-index: 50; display: none;
+  box-shadow: 0 14px 34px rgba(0,0,0,0.45);
+}
+.company-dropdown::-webkit-scrollbar { width: 4px; }
+.company-dropdown::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+.company-option {
+  padding: 10px 14px; font-size: 13px; color: var(--text-secondary);
+  cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+  border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 9px;
+}
+.company-option:last-child { border-bottom: none; }
+.company-option i { font-size: 11px; color: var(--green); flex-shrink: 0; }
+.company-option:hover { background: rgba(46,204,113,0.08); color: var(--text-primary); }
+.company-dropdown-empty { padding: 14px; font-size: 12px; color: var(--text-muted); text-align: center; }
 
 /* Weight */
 .weight-display { text-align:center; margin-bottom:12px; }
@@ -432,21 +435,17 @@ body { font-family:'Poppins',sans-serif; background:var(--bg-primary); color:var
       <div class="form-group">
       <label class="form-label">Choose Company</label>
 
-      <input 
-        type="text" 
-        id="companySearch" 
-        class="form-input" 
-        placeholder="Search company..."
-      />
-
-      <div id="companyDropdown" style="
-        background:#0d1f12;
-        border:1px solid var(--border);
-        border-radius:10px;
-        max-height:150px;
-        overflow-y:auto;
-        display:none;
-      "></div>
+      <div class="company-search-wrap">
+        <input 
+          type="text" 
+          id="companySearch" 
+          class="form-input" 
+          placeholder="Click to browse or type to search..."
+          autocomplete="off"
+        />
+        <i class="fas fa-chevron-down company-search-icon"></i>
+        <div id="companyDropdown" class="company-dropdown"></div>
+      </div>
     </div>
       <div class="form-group date-group">
         <label class="form-label">Pickup Date & Time</label>
@@ -696,6 +695,14 @@ function openModal(id) {
     document.getElementById('itemCondition').value       = it.condition;
     document.getElementById('itemStatus').value          = it.status === 'assigned' ? 'pending' : it.status;
     setType(it.type);
+
+    if (it.company_id) {
+      selectedCompany = { id: it.company_id, company_name: it.company_name || ('Company #' + it.company_id) };
+      document.getElementById('companySearch').value = selectedCompany.company_name;
+    } else {
+      selectedCompany = null;
+      document.getElementById('companySearch').value = '';
+    }
   } else {
     document.getElementById('modalTitle').textContent    = 'Add Recyclable';
     document.getElementById('modalSubtitle').textContent = 'Log a new item for recycling pickup';
@@ -708,7 +715,11 @@ function openModal(id) {
     document.getElementById('itemStatus').value          = 'pending';
     document.getElementById('scheduledDateTime').value   = '';
     setType('plastic');
+    selectedCompany = null;
+    document.getElementById('companySearch').value = '';
   }
+
+  document.getElementById('companyDropdown').style.display = 'none';
 
   // Toggle date picker visibility
   toggleDateGroup();
@@ -764,32 +775,52 @@ document.getElementById('modalOverlay').addEventListener('click', function (e) {
 
 var searchInput = document.getElementById('companySearch');
 var dropdown = document.getElementById('companyDropdown');
+var companyWrap = searchInput.closest('.company-search-wrap');
 
-searchInput.addEventListener('input', function () {
-  var q = this.value.toLowerCase();
-
-  var filtered = companies.filter(function (c) {
-    return c.company_name.toLowerCase().includes(q);
-  });
-
+function renderCompanyOptions(list) {
   dropdown.innerHTML = '';
 
-  filtered.forEach(function (c) {
-    var div = document.createElement('div');
-    div.textContent = c.company_name;
-    div.style.padding = '10px';
-    div.style.cursor = 'pointer';
+  if (!list.length) {
+    dropdown.innerHTML = '<div class="company-dropdown-empty">'
+      + (companies.length ? 'No matching companies' : 'No companies available')
+      + '</div>';
+    dropdown.style.display = 'block';
+    return;
+  }
 
-    div.onclick = function () {
-      selectedCompany = c;   // 🔥 THIS LINE STORES THE COMPANY
+  list.forEach(function (c) {
+    var opt = document.createElement('div');
+    opt.className = 'company-option';
+    opt.innerHTML = '<i class="fas fa-building"></i>' + esc(c.company_name);
+
+    opt.onclick = function () {
+      selectedCompany = c;
       searchInput.value = c.company_name;
       dropdown.style.display = 'none';
     };
 
-    dropdown.appendChild(div);
+    dropdown.appendChild(opt);
   });
 
   dropdown.style.display = 'block';
+}
+
+function filteredCompanyList() {
+  var q = searchInput.value.toLowerCase();
+  return companies.filter(function (c) {
+    return c.company_name.toLowerCase().indexOf(q) >= 0;
+  });
+}
+
+// Show the full list the moment the field is focused/clicked, not just once typing starts
+searchInput.addEventListener('focus', function () { renderCompanyOptions(filteredCompanyList()); });
+searchInput.addEventListener('input', function () { renderCompanyOptions(filteredCompanyList()); });
+
+// Close the dropdown when clicking anywhere outside it
+document.addEventListener('click', function (e) {
+  if (companyWrap && !companyWrap.contains(e.target)) {
+    dropdown.style.display = 'none';
+  }
 });
 // FIX: Disable button while saving + prevent double-click
 document.getElementById('saveItem').addEventListener('click', async function () {
