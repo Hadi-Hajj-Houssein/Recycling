@@ -11,7 +11,7 @@ from models.user import User
 from models.company import Company
 from email_verification import SENDER_EMAIL, APP_PASSWORD
 router = APIRouter()
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+pwd_context = CryptContext(schemes=["argon2", "bcrypt"], deprecated="auto")
 
 def get_db():
     db = SessionLocal()

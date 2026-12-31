@@ -24,8 +24,7 @@ app = FastAPI(debug=True)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://127.0.0.1:8000", 
-        "http://127.0.0.1:5500",
+
         "https://recycling-kx0n.onrender.com", 
     ],
     allow_credentials=True,
@@ -62,8 +61,4 @@ app.include_router(company_accept_request.router, prefix="/company")
 app.include_router(company_pending_pickups.router)
 #app.include_router(testroute.router)
 
-
-@app.get("/")
-def home():
-    return {"message": "Server is running aloooo tetsttt "}
-
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
