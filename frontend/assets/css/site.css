@@ -185,12 +185,12 @@ select.input { appearance: none; padding-right: 2.2rem; background-image: linear
 @media (max-width: 720px) { .figures { grid-template-columns: 1fr 1fr; } .figures > :first-child { grid-column: 1 / -1; } .figures > :nth-child(2n) { border-left: 0; } }
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--s5); align-items: start; }
 
-.cols.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.cols.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
 
 /* states */
 .empty { display: grid; justify-items: start; gap: var(--s3); padding: clamp(1.5rem, 5vw, 3.5rem); background: var(--surface); } .empty svg { width: 6rem; } .empty p { max-width: 48ch; color: var(--muted); }
 .skeleton { display: grid; gap: 2px; } .skeleton i { height: 4.5rem; background: var(--surface); position: relative; overflow: hidden; } .skeleton i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, var(--sunken) 50%, transparent 70%); animation: sheen 1.3s infinite; } @keyframes sheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-.toasts { position: fixed; left: 50%; bottom: 1.25rem; translate: -50%; z-index: 90; display: grid; gap: var(--s2); width: min(30rem, calc(100vw - 2rem)); margin: 0; border: 0; padding: 0; background: none; overflow: visible; inset-block-start: auto; } @media (max-width: 900px) { .toasts { bottom: 5.2rem; } }
+.toasts { position: fixed; left: 50%; bottom: 1.25rem; translate: -50%; z-index: 90; display: grid; gap: var(--s2); width: min(30rem, calc(100vw - 2rem)); margin: 0; border: 0; padding: 0; background: none; overflow: visible; inset-block-start: auto; } @media (max-width: 900px) { .toasts { bottom: auto; top: 4.2rem; } }
 .toast { background: var(--ink); color: var(--bg); padding: .85rem 1rem; font-weight: 600; border-left: 6px solid var(--glass); animation: unfold .4s var(--spring); } .toast[data-bad] { border-color: var(--metal); } @keyframes unfold { from { transform: scaleY(.2); opacity: 0; } }
 dialog.modal { border: 0; padding: 0; background: var(--surface); color: var(--ink); width: min(36rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 2rem); overflow: auto; box-shadow: var(--shadow); border-radius: 2px; } dialog.modal[open] { animation: unfold .35s var(--ease); } dialog::backdrop { background: rgb(14 17 19 / .62); }
 .modal-in { padding: clamp(1.1rem, 4vw, 1.8rem); display: grid; gap: var(--s4); } .modal-in > header { display: flex; justify-content: space-between; align-items: start; gap: var(--s3); } .modal-in > footer, .actions { display: flex; flex-wrap: wrap; gap: var(--s3); justify-content: flex-end; }

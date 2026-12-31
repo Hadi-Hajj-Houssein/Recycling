@@ -2,7 +2,8 @@
 .home .top { position: fixed; inset: 0 0 auto; background: none; backdrop-filter: none; }
 .home .top::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--bg); opacity: .9; }
 .story { position: relative; }
-.stage { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; overflow: hidden; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.stage-path { position: absolute; inset: 0; }
 .stage canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .3s; }
 [data-live] .stage canvas { opacity: 1; } [data-still] .stage { display: none; }
 .act { position: relative; min-height: 145vh; min-height: 145svh; padding: 0 clamp(1rem, 5vw, 6rem); }
@@ -31,7 +32,7 @@ html:not([data-live]) .press { visibility: hidden; }
   .act > .words { width: 100%; align-content: end; padding-bottom: 7svh; gap: var(--s3); }
   .act h1 { font-size: clamp(2.4rem, 13vw, 7rem); } .act p { max-width: 38ch; }
   .press { inset: 4.5rem 8% auto; width: auto; height: 47svh; }
-  .act .poster, [data-still] .still { right: 0; left: 0; margin: auto; top: 31svh; width: min(62vw, 24rem); }
+  .act .poster, [data-still] .still { right: 0; left: 0; margin: auto; top: 31svh; width: min(56vw, 22rem); }
   .three > h2 { padding-inline: 10%; } .steps { gap: .8rem; } .steps li { gap: .3rem; } .steps h3 { font-size: 1.1rem; } .steps p { font-size: .9rem; line-height: 1.4; }
   .act > .words.three { align-content: start; padding-top: 55svh; }
 }
