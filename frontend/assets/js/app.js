@@ -93,7 +93,7 @@ export async function busy(btn, work) {
   try { return await work(); } catch (e) { if (!(e instanceof ApiError)) throw e; toast(e.message, true); } finally { delete btn.dataset.busy; btn.removeAttribute("aria-disabled"); }
 }
 export const skeleton = (rows = 4) => h("div", { class: "skeleton", role: "status" }, h("span", { class: "sr" }, "Loading"), Array.from({ length: rows }, () => h("i")));
-export const empty = (type, title, text, action) => h("div", { class: "empty fold" }, material(type), h("h2", {}, title), h("p", {}, text), action);
+export const empty = (type, title, text, action) => h("div", { class: "empty" }, material(type), h("h2", {}, title), h("p", {}, text), action);
 export const link = (href, label, kind = "btn-main") => h("a", { href, class: "btn " + kind }, label);
 export function failed(error, retry) {
   return h("div", { class: "empty", role: "alert" }, h("h2", {}, "This didn't load"), h("p", {}, error.message), button("Try again", retry));
@@ -105,11 +105,24 @@ export async function load(target, get, draw, rows) {
   catch (e) { if (!(e instanceof ApiError)) report(e.message); target.replaceChildren(failed(e instanceof ApiError ? e : new Error("Something went wrong on this page."), () => load(target, get, draw, rows))); }
   finally { target.removeAttribute("aria-busy"); }
 }
-/** The one celebration in the app: pieces are pressed flat and return as something new. */
-export function moment(type, word, title, text, action, target = type) {
-  const old = material(type), fresh = material(target); old.classList.add("old"); fresh.classList.add("new");
-  return dialog(h("span", { class: "stampit", style: "display:block" }, word), h("div", { class: "stack", style: "justify-items:center" }, h("div", { class: "press", "aria-hidden": "true" }, old, fresh),
-    h("b", {}, title), h("p", {}, text), action), { className: "moment" });
+/** The one celebration in the app: the bottle from the homepage is lifted off the street and turns green. */
+export function moment(word, title, text, action) {
+  const last = h("img", { class: "last", src: "/assets/film/morning-1920.webp", alt: "" }), canvas = h("canvas", { width: 1600, height: 900 });
+  const box = dialog(word, [h("div", { "aria-hidden": "true" }, last, !reduced.matches && canvas), h("div", { class: "after" }, h("b", {}, title), h("p", {}, text), action)], { className: "moment" });
+  if (!reduced.matches) play(canvas);
+  return box;
+}
+const reel = Array.from({ length: 22 }, (_, i) => `/assets/film/w1/${String(i * 2 + 1).padStart(3, "0")}.webp`);
+/** Fetches the pictures early, for example when a booking form opens, so the film starts at once. */
+export const rehearse = () => { if (!reduced.matches && !navigator.connection?.saveData) for (const src of reel) new Image().src = src; };
+async function play(canvas) {
+  const x = canvas.getContext("2d"), shots = reel.map((src) => { const i = new Image(); i.src = src; return i; });
+  await Promise.race([Promise.all(shots.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 1500))]);
+  let from; const step = (now) => {
+    from ??= now; const at = Math.min(1, (now - from) / 1900) * (shots.length - 1), i = Math.floor(at), show = (n, a) => { const s = shots[n]; if (s?.naturalWidth) { x.globalAlpha = a; x.drawImage(s, 0, 0, 1600, 900); } };
+    show(i, 1); if (i + 1 < shots.length) { show(i + 1, at - i); requestAnimationFrame(step); } else canvas.remove();
+  };
+  requestAnimationFrame(step);
 }
 
 /* ---------- forms ---------- */
@@ -184,7 +197,7 @@ function frame(me) {
   const nav = NAV[me.role], main = $("#main");
   const current = (p) => p === page ? { "aria-current": "page" } : {};
   const badge = () => h("span", { class: "count", "data-count": "", hidden: true });
-  const logo = () => h("a", { class: "logo", href: HOME[me.role], "aria-label": "EcoCollect, overview" }, h("span", {}, "Eco"), h("span", {}, "Collect"));
+  const logo = () => h("a", { class: "logo", href: HOME[me.role], "aria-label": "EcoCollect, overview" }, "EcoCollect");
   const item = ([p, label]) => h("a", { href: `/${p}.html`, ...current(p) }, label, p === "user_requests" && badge());
   $("#side").replaceChildren(logo(), h("nav", { "aria-label": "Main" }, nav.map(item), h("a", { href: "/help.html" }, "Help")),
     h("div", { style: "margin-top:auto", class: "stack small" }, h("span", { class: "muted break" }, me.name), button("Log out", logout)));

@@ -96,7 +96,10 @@ Errors on the server and in browsers, and daily page counts without cookies or I
 | `functionalities/` | Login, limits, email, photos, impact, error records |
 | `models/`, `alembic/` | Database tables and their changes |
 | `frontend/assets/css/site.css` | The design system |
-| `frontend/assets/js/scene.js`, `story.js` | The homepage 3D scene and its scroll story |
+| `design-system/ecocollect/MASTER.md` | The rules every page follows |
+| `frontend/assets/js/pages/home.js`, `film.js` | The homepage scroll story and the film player |
+| `frontend/assets/film/` | The film: `w` for laptops, `x` for 4K, `p` for phones. Cached for a year, so give a changed file a new name |
+| `frontend/assets/js/vendor/` | GSAP 3.15.1 and ScrollTrigger, under the [GSAP standard licence](https://gsap.com/standard-license) |
 | `functionalities/impact.py` | Impact factors, from EPA WARM version 16 |
 
-Fonts: Anybody and Instrument Sans, under the SIL Open Font License (texts in `frontend/assets/fonts/`).
+Fonts: Mozilla Headline and Instrument Sans, under the SIL Open Font License (texts in `frontend/assets/fonts/`).

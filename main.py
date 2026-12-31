@@ -67,7 +67,7 @@ async def protect(request: Request, call_next):
         headers["Strict-Transport-Security"] = "max-age=31536000"
     if path.startswith("/api/"):
         headers.setdefault("Cache-Control", "no-store")
-    elif path.startswith("/assets/fonts/"):
+    elif path.startswith(("/assets/fonts/", "/assets/film/")) and response.status_code in (200, 206, 304):
         headers["Cache-Control"] = "public, max-age=31536000, immutable"
     else:
         headers["Cache-Control"] = "no-cache"  # always check for a newer version

@@ -3,7 +3,6 @@ import { h, api, stamp, mat, kg, time, day, plural, dialog, field, onSubmit, toa
 
 const STEPS = ["requested", "accepted", "scheduled", "collected"];
 const WHO = { user: "customer", company: "company", system: "EcoCollect" };
-export const biggest = (p) => [...p.items].sort((a, b) => (b.collected_weight ?? b.weight) - (a.collected_weight ?? a.weight))[0]?.type || "paper";
 export const isOpen = (p) => STEPS.slice(0, 3).includes(p.status);
 
 function track(p) {
@@ -59,7 +58,7 @@ function collect(p, post) {
   const d = dialog(`Collect pickup #${p.id}`, f);
   onSubmit(f, async () => {
     const saved = await post("collect", { weights: weights() }); d.close();
-    const sum = h("span", {}); moment(biggest(p), "Collected", [sum, " on its way to a second life"], "The customer has been told, and their Ecopoints were added.", null);
+    const sum = h("span", {}); moment("Collected.", [sum, " on its way to a second life"], "The customer has been told, and their Ecopoints were added.", null);
     countUp(sum, saved.weight, (n) => kg(n));
   });
 }
@@ -70,6 +69,6 @@ export function celebrate(pickups) {
   const fresh = pickups.find((p) => p.status === "collected" && p.points && !seen.includes(p.id) && Date.now() - new Date(p.collected_at) < 7 * 864e5);
   if (!fresh) return;
   try { localStorage.setItem("ecocollect-seen", JSON.stringify([...seen, fresh.id].slice(-50))); } catch { return; }
-  const n = h("span", {}); moment(biggest(fresh), "Collected", [n, " Ecopoints for you"], `${fresh.company.name} collected ${kg(fresh.weight)}.`, h("a", { class: "btn btn-main", href: "/impact.html" }, "See your impact")); countUp(n, fresh.points);
+  const n = h("span", {}); moment("Collected.", [n, " Ecopoints for you"], `${fresh.company.name} collected ${kg(fresh.weight)}.`, h("a", { class: "btn btn-main", href: "/impact.html" }, "See your impact")); countUp(n, fresh.points);
 }
 export { plural };

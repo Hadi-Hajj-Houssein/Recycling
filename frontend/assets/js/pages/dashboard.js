@@ -9,7 +9,7 @@ start(async function run(view, me) {
   fill(view, 
     heading(`Hello, ${me.name}`, isNew ? "Three steps to your first pickup." : null, link("/Recyclables.html?add", "Log an item")),
     isNew ? h("ol", { class: "plain cols three" }, [["plastic", "Log what you have", "Add your bottles, boxes, cans or old electronics, with a rough weight."], ["paper", "Choose a company", "See who collects your materials in your area, and pick a time."], ["metal", "Hand it over", "The company weighs it. You get 10 Ecopoints for every kilogram."]]
-      .map(([m, t, x], i) => h("li", { class: "sheet fold stack" }, h("div", { style: "width:4.5rem" }, material(m)), h("h2", {}, `${i + 1}. ${t}`), h("p", { class: "muted" }, x))))
+      .map(([m, t, x], i) => h("li", { class: "sheet stack" }, h("div", { style: "width:4.5rem" }, material(m)), h("h2", {}, `${i + 1}. ${t}`), h("p", { class: "muted" }, x))))
       : h("div", { class: "figures" }, fig(d.collected_kg, "collected from you, weighed by companies", (n) => kg(Math.round(n * 10) / 10)), fig(d.points, "Ecopoints"), fig(d.logged, "items waiting on your list"), fig(d.co2e_kg, "CO2e avoided, estimated", (n) => `${number(n, 1)} kg`)),
     d.logged > 0 && h("div", { class: "note row between" }, h("p", {}, `${plural(d.logged, "item is", "items are")} ready. Choose a company to collect ${d.logged === 1 ? "it" : "them"}.`), link("/Recyclables.html", "Request a pickup", "btn-line")),
     !isNew && h("section", { class: "stack" }, h("div", { class: "row between" }, h("h2", {}, open.length ? "Next pickup" : "Pickups"), open.length > 1 && link("/pickups.html", `All ${open.length} pickups`, "btn-quiet")),

@@ -9,17 +9,19 @@
   <meta property="og:type" content="website"><meta property="og:site_name" content="EcoCollect">
   <meta property="og:title" content="EcoCollect | Recycling pickups from companies near you"><meta property="og:description" content="Log your plastic, paper, glass, metal and electronics, choose a collection company and book a pickup. See what gets collected.">
   <meta property="og:url" content="__SITE__/"><meta property="og:image" content="__SITE__/assets/img/social.png">
-  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="An aluminium can beside the words: It isn't finished yet.">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A green glass bottle on a wet street at night, with the words: Someone threw this away.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#E6E9EB" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#14181B" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#E3EDE3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0D1412" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
-  <link rel="preload" href="/assets/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/mozilla-headline.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/assets/js/theme.js"></script>
   <link rel="stylesheet" href="/assets/css/site.css">
   <link rel="stylesheet" href="/assets/css/home.css">
+  <script defer src="/assets/js/vendor/gsap.min.js"></script>
+  <script defer src="/assets/js/vendor/ScrollTrigger.min.js"></script>
   <link rel="modulepreload" href="/assets/js/app.js">
   <link rel="modulepreload" href="/assets/js/draw.js">
   <script type="module" src="/assets/js/pages/home.js"></script>
@@ -27,80 +29,87 @@
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
-<header class="top">
-  <a class="logo" href="/" aria-label="EcoCollect, home"><span>Eco</span><span>Collect</span></a>
+<header class="film-top" data-tone="night">
+  <a class="name" href="/">EcoCollect</a>
   <nav aria-label="Main">
-    <a class="wide" href="/#how">How it works</a>
+    <a class="wide" href="#how">How it works</a>
+    <a class="wide" href="#companies">For companies</a>
     <a class="wide" href="/help.html">Help</a>
     <a id="account" href="/login.html">Log in</a>
-    <a class="btn" href="/signup-user.html">Sign up</a>
-    <span data-theme-button></span>
+    <a class="pill" href="/signup-user.html">Sign up</a>
   </nav>
 </header>
 <main id="main" tabindex="-1">
-  <div class="story">
-    <div class="stage-path"><div class="stage" aria-hidden="true"><canvas id="scene"></canvas></div></div>
-    <section class="act">
-      <img class="poster" src="/assets/img/can-640.webp" srcset="/assets/img/can-640.webp 640w, /assets/img/can-1280.webp 1280w" sizes="(max-aspect-ratio: 21/20) 89vw, 52vw" width="640" height="640" alt="" fetchpriority="high" decoding="async">
-      <div class="words">
-        <h1 id="title">It isn't<br>finished yet.</h1>
-        <p>That can, bottle or box can be something again. Log it, choose a company, and have it collected.</p>
-        <a class="btn btn-main btn-lg" href="/signup-user.html">Schedule a pickup</a>
-      </div>
-      <button class="press" id="press" type="button" aria-label="Press the can. Hold to crush it, let go to see a new one."><span aria-hidden="true">Press the can</span></button>
-    </section>
-    <section class="act">
-      <img class="still" src="/assets/img/metal-640.webp" srcset="/assets/img/metal-640.webp 640w, /assets/img/metal-1280.webp 1280w" sizes="(max-aspect-ratio: 21/20) 89vw, 52vw" width="640" height="640" alt="A crushed can beside a new can" loading="lazy" decoding="async">
-      <div class="words"><h2>Crushed.<br>Rolled flat.<br>A can again.</h2><p>Metal is melted, rolled into sheet and shaped into something new.</p></div>
-    </section>
-    <section class="act">
-      <img class="still" src="/assets/img/glass-640.webp" srcset="/assets/img/glass-640.webp 640w, /assets/img/glass-1280.webp 1280w" sizes="(max-aspect-ratio: 21/20) 89vw, 52vw" width="640" height="640" alt="A glass bottle beside a glass jar" loading="lazy" decoding="async">
-      <div class="words"><h2>Broken.<br>Melted.<br>Now a jar.</h2><p>Glass is crushed into small pieces, melted and shaped once more.</p></div>
-    </section>
-    <section class="act">
-      <img class="still" src="/assets/img/box-640.webp" srcset="/assets/img/box-640.webp 640w, /assets/img/box-1280.webp 1280w" sizes="(max-aspect-ratio: 21/20) 89vw, 52vw" width="640" height="640" alt="A cardboard box beside a taller cardboard box" loading="lazy" decoding="async">
-      <div class="words"><h2>Flattened.<br>Pulped.<br>Folded anew.</h2><p>Cardboard is mixed with water, turned to pulp and pressed into fresh board.</p></div>
-    </section>
-    <section class="act" id="how">
-      <div class="words three"><h2>Your part is three steps</h2>
-        <ol class="steps">
-          <li><span class="step-art" data-draw="metal"></span><h3>1. Log it</h3><p>Say what you have and roughly how much it weighs.</p></li>
-          <li><span class="step-art" data-draw="glass"></span><h3>2. Choose</h3><p>Pick a company that takes it, and a time.</p></li>
-          <li><span class="step-art" data-draw="paper"></span><h3>3. Hand it over</h3><p>They weigh it. You get Ecopoints.</p></li>
-        </ol>
-      </div>
-    </section>
-  </div>
-  <div class="blocks">
-    <section class="totals" id="totals" aria-label="Collected through EcoCollect so far" hidden>
-      <p><b id="t-kg"></b>collected so far</p><p><b id="t-pickups"></b>confirmed pickups</p><p><b id="t-companies"></b>collection companies</p>
-    </section>
-    <div class="for">
-      <section class="homes" aria-labelledby="homes"><h2 id="homes">For homes and offices</h2>
-        <ul>
-          <li><strong>One list for everything</strong>Bottles, boxes, cans, old electronics, with photos and notes.</li>
-          <li><strong>You always know what's next</strong>Follow each pickup from request to collection, and move or cancel it yourself.</li>
-          <li><strong>Numbers you can check</strong>Impact comes only from weights a company confirmed, with the formula and source shown.</li>
-        </ul></section>
-      <section class="firms" aria-labelledby="firms"><h2 id="firms">For collection companies</h2>
-        <ul>
-          <li><strong>Requests that fit you</strong>Say which materials and areas you cover. Customers see it before they ask.</li>
-          <li><strong>A day you can plan</strong>Accept, set a time, and see it in your calendar.</li>
-          <li><strong>Reports without paperwork</strong>Weights by month and material, ready to download.</li>
-        </ul>
-        <p><a class="btn" href="/signup-company.html">List your company</a></p></section>
+  <section class="scene street" aria-labelledby="title"><div class="view">
+    <picture class="shot"><source media="(max-aspect-ratio: 3/4)" srcset="/assets/film/street-tall.webp" width="1170" height="2535"><img class="base" src="/assets/film/street-1920.webp" srcset="/assets/film/street-1920.webp 1920w, /assets/film/street-3840.webp 3840w" sizes="100vw" width="1920" height="1080" alt="A green glass bottle lying on a wet street at night" fetchpriority="high"></picture>
+    <div class="lamps" aria-hidden="true"></div>
+    <div class="words">
+      <h1 id="title" aria-label="Someone threw this away."><span class="line" aria-hidden="true"><span>Someone threw</span></span><span class="line" aria-hidden="true"><span>this away.</span></span></h1>
+      <p>It can still become something new. Log it, choose a company, and have it collected.</p>
+      <a class="cta" href="/signup-user.html">Schedule a pickup</a>
     </div>
-    <section class="last"><h2><span>Don't bin it.</span><span>Book it.</span></h2><a class="btn btn-main btn-lg" href="/signup-user.html">Schedule a pickup</a></section>
-  </div>
+    <p class="cue" aria-hidden="true"><i></i>Scroll to follow the bottle</p>
+  </div></section>
+
+  <section class="scene pile" aria-labelledby="pile"><div class="view">
+    <img class="field" src="/assets/film/pile-1920.webp" srcset="/assets/film/pile-1920.webp 1920w, /assets/film/pile-3840.webp 3840w" sizes="max(100vw, 178vh)" width="1920" height="1080" alt="Bottles, jars, cans and boxes lying on grey concrete" loading="lazy">
+    <div class="dark" aria-hidden="true"></div>
+    <div class="words"><h2 id="pile" data-words>In an ordinary bin, the story usually ends here.</h2>
+      <p>Glass, metal, card and plastic can all be made into something again. They only need someone to come and get them.</p></div>
+  </div></section>
+
+  <section class="scene film rise" id="how" aria-labelledby="rise"><div class="view">
+    <picture class="still"><source media="(max-aspect-ratio: 3/4)" srcset="/assets/film/p1/035.webp"><img src="/assets/film/morning-1920.webp" srcset="/assets/film/morning-1920.webp 1920w, /assets/film/morning-3840.webp 3840w" sizes="100vw" width="1920" height="1080" alt="The same bottle, standing clean and green in morning light" loading="lazy"></picture>
+    <canvas aria-hidden="true"></canvas>
+    <div class="say one"><h2 id="rise">Then someone comes for it.</h2><p>You book. A collection company near you picks it up.</p></div>
+    <div class="say two"><h2>And the color comes back.</h2><p>Collected glass can be melted down and made again.</p></div>
+    <div class="steps">
+      <div class="how"><h2>Your part takes three steps</h2>
+        <ol><li><h3>Log what you have</h3><p>Pick the material, add a photo, and guess the weight.</p></li>
+          <li><h3>Choose a company</h3><p>See who takes your materials in your area.</p></li>
+          <li><h3>Schedule the pickup</h3><p>Pick a day and time, then follow it until it is collected.</p></li></ol></div>
+      <figure class="docket"><figcaption>Pickup request <small>Example</small></figcaption>
+        <div class="slot" data-slot="0"><span>Items</span><b>Glass bottles</b><em><i class="kg">4.5</i> kg</em></div>
+        <div class="slot" data-slot="1"><span>Company</span><b>Takes glass, serves your area</b><em class="tick" aria-label="chosen"></em></div>
+        <div class="slot" data-slot="2"><span>Pickup</span><div class="days" aria-hidden="true"><i>Mon</i><i>Tue</i><i>Wed</i><i class="on">Thu</i><i>Fri</i></div><b>Thursday, 10:00</b></div>
+        <p class="sent">Request sent</p></figure>
+    </div>
+  </div></section>
+
+  <section class="scene firms" id="companies" aria-labelledby="firms"><div class="view">
+    <img class="field" src="/assets/film/sorted-1920.webp" width="1920" height="1080" alt="" loading="lazy">
+    <div class="words"><h2 id="firms">For companies, the requests come in.</h2>
+      <p>Say which materials and areas you cover. Accept what fits your day, and decline the rest.</p>
+      <a class="cta" href="/signup-company.html">List your company</a></div>
+    <div class="desk" role="img" aria-label="Example: three pickup requests arrive. Two are accepted and appear in the week plan, and one is declined.">
+      <p class="eg">Example</p>
+      <ul class="inbox">
+        <li data-day="tue"><b>Cardboard boxes</b><span>18 kg, Tuesday 09:00</span><em><i class="ask">Accept</i><i class="yes">Accepted</i></em></li>
+        <li data-day="no"><b>Old electronics</b><span>7 kg, Tuesday 09:30</span><em><i class="ask">Decline</i><i class="yes">Declined</i></em></li>
+        <li data-day="thu"><b>Glass bottles</b><span>4.5 kg, Thursday 10:00</span><em><i class="ask">Accept</i><i class="yes">Accepted</i></em></li>
+      </ul>
+      <ol class="week"><li><span>Mon</span></li><li><span>Tue</span><b data-for="tue">09:00 Boxes</b></li><li><span>Wed</span></li><li><span>Thu</span><b data-for="thu">10:00 Glass</b></li><li><span>Fri</span></li></ol>
+    </div>
+  </div></section>
+
+  <section class="scene film again" aria-labelledby="again"><div class="view">
+    <picture class="still"><source media="(max-aspect-ratio: 3/4)" srcset="/assets/film/p2/035.webp"><img src="/assets/film/vase-1920.webp" srcset="/assets/film/vase-1920.webp 1920w, /assets/film/vase-3840.webp 3840w" sizes="100vw" width="1920" height="1080" alt="A green glass vase holding a leafy branch in the morning sun" loading="lazy"></picture>
+    <canvas aria-hidden="true"></canvas>
+    <div class="say one"><h2>It melts.</h2><p>Old glass goes into the furnace and turns soft enough to shape.</p></div>
+    <div class="say end"><h2 id="again">What will yours become?</h2><p>This one is a vase now. Yours starts at your door.</p><a class="cta" href="/signup-user.html">Schedule a pickup</a></div>
+  </div></section>
 </main>
-<footer class="foot">
-  <div><a class="logo" href="/" aria-label="EcoCollect, home"><span>Eco</span><span>Collect</span></a><p>Recyclables, collected. Then made into something new.</p></div>
-  <nav aria-label="More pages"><ul>
-    <li><a href="/help.html">Help and contact</a></li>
-    <li><a href="/signup-company.html">For companies</a></li>
-    <li><a href="/privacy.html">Privacy</a></li>
-    <li><a href="/terms.html">Terms</a></li>
-  </ul></nav>
+<footer class="ending">
+  <section class="totals" id="totals" aria-label="Collected through EcoCollect so far" hidden>
+    <p><b id="t-kg"></b>collected so far</p><p><b id="t-pickups"></b>confirmed pickups</p><p><b id="t-companies"></b>collection companies</p>
+  </section>
+  <div class="links">
+    <p>Recyclables, collected.<br>Then made into something new.</p>
+    <nav aria-label="Homes and offices"><h2>Homes and offices</h2><ul><li><a href="/signup-user.html">Create an account</a></li><li><a href="/login.html">Log in</a></li><li><a href="#how">How it works</a></li></ul></nav>
+    <nav aria-label="Collection companies"><h2>Collection companies</h2><ul><li><a href="/signup-company.html">List your company</a></li><li><a href="#companies">How requests work</a></li></ul></nav>
+    <nav aria-label="Help and legal"><h2>Help and legal</h2><ul><li><a href="/help.html">Help and contact</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="/terms.html">Terms</a></li></ul></nav>
+  </div>
+  <p class="big" aria-hidden="true">EcoCollect</p>
 </footer>
 </body>
 </html>

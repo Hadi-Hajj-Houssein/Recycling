@@ -1,5 +1,5 @@
-import { start, h, add, fill, api, heading, empty, link, field, MATERIALS, mat, kg, plural, button, dialog, onSubmit, moment, time } from "/assets/js/app.js";
-import { timeField, iso, biggest } from "/assets/js/pickup.js";
+import { start, h, add, fill, api, heading, empty, link, field, MATERIALS, mat, kg, plural, button, dialog, onSubmit, moment, rehearse, time } from "/assets/js/app.js";
+import { timeField, iso } from "/assets/js/pickup.js";
 
 const DAYS = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" }, KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
@@ -40,11 +40,11 @@ start(async (view, me) => {
       h("div", { class: "grid2" }, c.areas.length ? field("Area", "area", { options: [["", "Choose"], ...c.areas.map((a) => [a, a])], value: c.areas.find((a) => a === value(area)) || "" }) : field("Area", "area", { value: me.area, maxlength: 120 }), field("Phone", "phone", { type: "tel", value: me.phone_number, autocomplete: "tel", pattern: "\\+?[0-9 \\(\\)\\-]{6,20}", title: "Enter a valid phone number." })),
       field("Notes for the driver", "notes", { type: "textarea", optional: true, maxlength: 500 }), h("div", { class: "actions" }, h("button", { class: "btn btn-main", type: "submit" }, "Request pickup")));
     f.addEventListener("input", () => { const at = f.elements.at.value; if (!at || !Object.keys(c.opening_hours).length) return; const o = c.opening_hours[KEYS[new Date(at).getDay()]], t = at.slice(11, 16); warn.hidden = Boolean(o && t >= o.open && t <= o.close); warn.textContent = o ? `${c.name} is open from ${o.open} to ${o.close} that day. They may suggest another time.` : `${c.name} is closed that day. They may suggest another time.`; });
-    const d = dialog(`Pickup by ${c.name}`, f);
+    const d = dialog(`Pickup by ${c.name}`, f); rehearse();
     onSubmit(f, async (x) => {
       const p = await api("/pickups", { body: { company_id: c.id, item_ids: items.map((i) => i.id), preferred_at: iso(x.get("at")), address: x.get("address"), area: x.get("area"), phone: x.get("phone"), notes: x.get("notes") } });
       sessionStorage.removeItem("ecocollect-pick"); d.close();
-      moment(biggest(p), "Requested", `${c.name} has your request`, `You asked for ${time(p.preferred_at)}. We'll tell you when they answer.`, link("/pickups.html", "See my pickups"), "paper").addEventListener("close", () => { location.href = "/pickups.html"; });
+      moment("Request sent.", `${c.name} has your request`, `You asked for ${time(p.preferred_at)}. We'll tell you when they answer.`, link("/pickups.html", "See my pickups")).addEventListener("close", () => { location.href = "/pickups.html"; });
     });
   }
 });

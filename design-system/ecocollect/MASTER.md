@@ -25,7 +25,7 @@ Text contrast is 4.5:1 or more. Text is never placed on a busy picture without a
 
 ## Type
 
-- **Display:** set by the chosen hero. Headlines and page titles only.
+- **Display:** Mozilla Headline at 75% width, weight 550. Headlines and page titles only. Numbers use Instrument Sans.
 - **Text:** Instrument Sans 400, 500 and 650. Body 1rem / 1.5, up to 65 characters a line.
 - Scale: .875, 1, 1.25, 1.6, 2.2, 3.4rem, then fluid sizes for scenes. The root size grows with the screen, so 4K stays readable.
 - Sentence case. No small capitals above headings, no single coloured word in a headline.
@@ -34,7 +34,7 @@ Text contrast is 4.5:1 or more. Text is never placed on a busy picture without a
 
 - Steps: .25, .5, .75, 1, 1.5, 2, 3, 4.5, 7rem.
 - Buttons are full pills, 3.4rem high on scenes and 2.75rem in the app. Nothing else is a pill.
-- Fields have .5rem corners. Panels have 1rem corners and no shadow; they stand out by colour.
+- Fields have .5rem corners. Panels have 1rem corners and no shadow; they stand out by colour. Only dialogs and the example ticket float, with a soft green shadow.
 - Lists are lists with dividers. Cards are used only for things a person can open or choose, never as a grid of equal boxes.
 
 ## Parts
@@ -48,7 +48,7 @@ Text contrast is 4.5:1 or more. Text is never placed on a busy picture without a
 
 ## Motion
 
-- Scenes: GSAP ScrollTrigger tied to the scroll, at most two pinned scenes on the homepage.
+- Scenes: GSAP ScrollTrigger tied to the scroll, each homepage scene stays on screen while its part of the story plays.
 - One entrance per scene. No fade-up on every section.
 - App: 150 to 300 ms, only in answer to an action. Booking success is the one big moment.
 - Ease out: `cubic-bezier(.16, 1, .3, 1)`.
