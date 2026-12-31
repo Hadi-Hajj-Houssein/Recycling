@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>__SITE__/</loc></url>
+  <url><loc>__SITE__/signup_choice.html</loc></url>
+  <url><loc>__SITE__/signup-user.html</loc></url>
+  <url><loc>__SITE__/signup-company.html</loc></url>
+  <url><loc>__SITE__/login.html</loc></url>
+  <url><loc>__SITE__/help.html</loc></url>
+  <url><loc>__SITE__/privacy.html</loc></url>
+  <url><loc>__SITE__/terms.html</loc></url>
+</urlset>

@@ -1,10 +1,11 @@
+import hashlib
 import logging
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from starlette.exceptions import HTTPException
@@ -38,7 +39,7 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
 async def protect(request: Request, call_next):
     path = request.url.path
     if path in MOVED:
-        return RedirectResponse(MOVED[path], 301)
+        return RedirectResponse(MOVED[path] + (f"?{request.url.query}" if request.url.query else ""), 301)
     # CSRF: a change must come from our own pages. Browsers always send Origin on cross-site requests,
     # and other sites can't add the custom header without our permission.
     if path.startswith("/api/") and request.method not in ("GET", "HEAD", "OPTIONS"):
@@ -103,4 +104,21 @@ def health():
 for module in (account, items, pickups, insights, support, admin):
     app.include_router(module.router)
 app.include_router(geocoding_router)
-app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")
+TYPES = {".html": "text/html", ".xml": "application/xml", ".txt": "text/plain"}
+
+
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/{name}", methods=["GET", "HEAD"], include_in_schema=False)
+def page(request: Request, name: str = "index.html"):
+    """Pages, robots.txt and sitemap.xml. __SITE__ becomes the public address, which search engines need in full."""
+    file = FRONTEND / name
+    if file.suffix not in TYPES or file.parent != FRONTEND or not file.is_file():
+        raise HTTPException(404)
+    body = file.read_text(encoding="utf-8").replace("__SITE__", config.PUBLIC_URL)
+    etag = f'W/"{hashlib.sha256(body.encode()).hexdigest()[:24]}"'
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers={"ETag": etag})
+    return Response(body, media_type=TYPES[file.suffix], headers={"ETag": etag})
+
+
+app.mount("/", StaticFiles(directory=FRONTEND), name="frontend")

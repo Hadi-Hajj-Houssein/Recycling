@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
 from pydantic import Field
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 import config
 from db_main import get_db
 from functionalities import limits, mail, tokens
-from functionalities.auth import (MODELS, Session_, check_password, current_session, end_session, hash_password,
+from functionalities.auth import (COOKIE, MODELS, Session_, check_password, current_session, end_session, hash_password,
                                   start_session)
 from functionalities.schemas import DAYS, Body, Code, Email, Material, Password, Phone, text
 from models import (Admin, Company, EmailToken, ItemPhoto, Notification, Pickup, PickupEvent, Recyclable_Item, User)
@@ -52,7 +52,7 @@ class CompanySignup(Body):
 
 
 def _create(db: Session, request: Request, role: str, account, password: str):
-    limits.hit(db, 10, 60, "signup", limits.client_ip(request))
+    limits.hit(db, 30, 60, "signup", limits.client_ip(request))
     if find_by_email(db, account.email)[1]:
         raise HTTPException(409, "An account with this email already exists. Try logging in.")
     account.password = hash_password(password)
@@ -206,6 +206,15 @@ def profile(session: Session_) -> dict:
 @router.get("/me")
 def me(session: Session_ = Depends(current_session)):
     return profile(session)
+
+
+@router.get("/session")
+def session_role(token: str | None = Cookie(default=None, alias=COOKIE), db: Session = Depends(get_db)):
+    """For public pages: says who is logged in, without an error when nobody is."""
+    try:
+        return {"role": current_session(token, db).role}
+    except HTTPException:
+        return {"role": None}
 
 
 class UserProfile(Body):

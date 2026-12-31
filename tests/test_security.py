@@ -13,7 +13,7 @@ def every_route():
 
 
 OPEN = {"/api/signup/user", "/api/signup/company", "/api/verify", "/api/verify/resend", "/api/login",
-        "/api/password/forgot", "/api/password/reset", "/api/public/stats", "/api/contact", "/api/view", "/api/errors"}
+        "/api/password/forgot", "/api/password/reset", "/api/public/stats", "/api/session", "/api/contact", "/api/view", "/api/errors"}
 
 
 def test_everything_else_needs_a_login(anon):
@@ -149,3 +149,62 @@ def test_contact_views_and_errors_reach_the_admin(anon):
     mid = ok(admin.get("/api/admin/messages"))[0]["id"]
     ok(admin.post(f"/api/admin/messages/{mid}", json={"resolved": True}))
     assert ok(admin.get("/api/admin/overview"))["messages"] == 0
+
+
+def test_pages_and_old_addresses(anon):
+    home = anon.get("/")
+    assert home.status_code == 200 and "http://testserver/assets/img/social.png" in home.text and "__SITE__" not in home.text
+    assert anon.get("/", headers={"If-None-Match": home.headers["etag"]}).status_code == 304
+    assert "http://testserver/help.html" in anon.get("/sitemap.xml").text and "Sitemap: http" in anon.get("/robots.txt").text
+    missing = anon.get("/nothing-here")
+    assert missing.status_code == 404 and "thrown away" in missing.text
+    assert anon.get("/api/nothing").json() == {"detail": "Not Found"}
+    for old, new in (("/help&faq.html", "/help.html"), ("/comingsoon.html", "/"), ("/index.html", "/")):
+        moved = anon.get(old, follow_redirects=False)
+        assert moved.status_code == 301 and moved.headers["location"] == new
+    for sneaky in ("/..%2fconfig.py", "/%2e%2e/.env", "/assets/..%2f..%2fconfig.py"):
+        assert anon.get(sneaky).status_code == 404
+
+
+def test_every_page_link_leads_somewhere(anon):
+    """Every address written in a page or script must exist, with the same capital letters."""
+    import re
+    from pathlib import Path
+    front, names = Path("frontend"), {p.relative_to("frontend").as_posix() for p in Path("frontend").rglob("*") if p.is_file()}
+    checked = 0
+    for file in [*front.glob("*.html"), *front.rglob("*.js"), *front.rglob("*.css")]:
+        for link in re.findall(r"""["'(`]/([\w./-]+\.(?:html|js|css|svg|png|webp|woff2|xml))""", file.read_text(encoding="utf-8")):
+            assert link in names or link == "index.html", f"{file}: /{link}"
+            checked += 1
+    assert checked > 300
+
+
+def test_a_crash_shows_a_calm_page_and_is_recorded(anon, monkeypatch):
+    import main
+    admin = make_admin()
+    monkeypatch.setattr(main, "SessionLocal", lambda: 1 / 0)
+    broken = anon.get("/healthz")
+    assert broken.status_code == 500 and "Something broke on our side" in broken.text and "ZeroDivision" not in broken.text
+    monkeypatch.undo()
+    assert ok(admin.get("/api/admin/overview"))["errors"][0]["message"] == "ZeroDivisionError"
+
+
+def test_brevo_email(monkeypatch):
+    import httpx
+    import config
+    from functionalities import mail
+    sent = []
+
+    def fake(url, **kw):
+        sent.append((url, kw))
+        return httpx.Response(status[0], request=httpx.Request("POST", url))
+    status = [201]
+    monkeypatch.setattr(httpx, "post", fake)
+    for name, value in (("EMAIL_MODE", "brevo"), ("SENDER_EMAIL", "from@example.com"), ("BREVO_API_KEY", "")):
+        monkeypatch.setattr(config, name, value)
+    assert mail.send("to@example.com", "Hi", "Text") is False and not sent  # no key, nothing sent
+    monkeypatch.setattr(config, "BREVO_API_KEY", "test-key")
+    assert mail.send("to@example.com", "Hi", "Text") is True
+    assert sent[0][1]["headers"]["api-key"] == "test-key" and sent[0][1]["json"]["to"] == [{"email": "to@example.com"}]
+    status[0] = 401
+    assert mail.send("to@example.com", "Hi", "Text") is False

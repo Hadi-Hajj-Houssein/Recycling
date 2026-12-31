@@ -43,7 +43,8 @@ SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
 SENDER_EMAIL = (os.getenv("SENDER_EMAIL") or "").strip().strip('"')
 APP_PASSWORD = (os.getenv("APP_PASSWORD") or "").strip().strip('"').replace(" ", "")
-# "smtp" sends real email. "console" prints it in the terminal, for development only.
+BREVO_API_KEY = (os.getenv("BREVO_API_KEY") or "").strip()
+# "smtp" sends real email. "brevo" sends it over HTTPS, for hosts that block SMTP (Render's free plan does). "console" prints it in the terminal, for development only.
 EMAIL_MODE = os.getenv("EMAIL_MODE", "smtp").strip().lower()
 if EMAIL_MODE == "console" and IS_PRODUCTION:
     raise RuntimeError("EMAIL_MODE=console is not allowed in production: it prints login codes.")

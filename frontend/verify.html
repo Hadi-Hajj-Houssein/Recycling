@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Verify your email | EcoCollect</title>
+  <meta name="description" content="Enter the code we sent to your email.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#E6E9EB" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14181B" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+  <link rel="preload" href="/assets/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="modulepreload" href="/assets/js/app.js">
+  <link rel="modulepreload" href="/assets/js/draw.js">
+  <script type="module" src="/assets/js/pages/auth.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="logo" href="/" aria-label="EcoCollect, home"><span>Eco</span><span>Collect</span></a>
+  <nav aria-label="Main">
+    <a class="wide" href="/#how">How it works</a>
+    <a class="wide" href="/help.html">Help</a>
+    <a id="account" href="/login.html">Log in</a>
+    <a class="btn" href="/signup_choice.html">Sign up</a>
+    <span data-theme-button></span>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+<noscript><p class="note">EcoCollect needs JavaScript. Please turn it on in your browser.</p></noscript>
+<div class="auth">
+  <div class="auth-form"><div class="stack-lg">
+    <div class="stack"><h1>Check your email</h1><p class="muted">Enter the 6-digit code we sent you. It works for 15 minutes. Look in spam too.</p></div>
+    <p class="note note-good" id="note" role="status" hidden></p>
+    <form class="stack" method="post" data-form="verify">
+      <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" required aria-describedby="email-e" autocomplete="email" maxlength="300"><span class="error" id="email-e"></span></div>
+      <div class="field"><label for="code">Code</label><input class="input" id="code" name="code" type="text" required aria-describedby="code-e" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" title="The code has 6 digits."><span class="error" id="code-e"></span></div>
+      
+      <button class="btn btn-main btn-lg" type="submit">Verify email</button>
+    </form>
+    <div class="row"><span id="resend"></span></div>
+  </div></div>
+  <div class="auth-art" style="--art:#C99A66;--paper:#E6E9EB" data-draw="paper" aria-hidden="true"></div>
+</div>
+</main>
+<footer class="foot">
+  <div><a class="logo" href="/" aria-label="EcoCollect, home"><span>Eco</span><span>Collect</span></a><p>Recyclables, collected. Then made into something new.</p></div>
+  <nav aria-label="More pages"><ul>
+    <li><a href="/help.html">Help and contact</a></li>
+    <li><a href="/signup-company.html">For companies</a></li>
+    <li><a href="/privacy.html">Privacy</a></li>
+    <li><a href="/terms.html">Terms</a></li>
+  </ul></nav>
+</footer>
+</body>
+</html>
