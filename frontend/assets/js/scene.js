@@ -74,10 +74,14 @@ in vec2 uv; uniform vec4 box; uniform float aspect; out vec2 q; void main() { q 
 const SFS = `#version 300 es
 precision mediump float; in vec2 q; out vec4 o; uniform float alpha; void main() { float d = 1. - smoothstep(0., 1., length(q)); o = vec4(0, 0, 0, d * d * alpha); }`;
 
-function program(gl, vs, fs) {
-  const p = gl.createProgram();
+// Work is cut into short pieces, so the page keeps answering taps on slow phones while the scene gets ready.
+const breathe = () => new Promise((done) => setTimeout(done, 0));
+
+async function program(gl, vs, fs) {
+  const p = gl.createProgram(), later = gl.getExtension("KHR_parallel_shader_compile");
   for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); }
   gl.bindAttribLocation(p, 0, "uv"); gl.bindAttribLocation(p, 1, "cell"); gl.bindAttribLocation(p, 2, "rnd"); gl.linkProgram(p);
+  for (let i = 0; later && i < 200 && !gl.getProgramParameter(p, later.COMPLETION_STATUS_KHR); i++) await new Promise((done) => setTimeout(done, 20));
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error("3D is not available: " + (gl.getProgramInfoLog(p) || ""));
   const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace("[0]", "")] = gl.getUniformLocation(p, a.name); }
   return { p, u };
@@ -85,17 +89,19 @@ function program(gl, vs, fs) {
 const DEFAULT = { from: "can", to: "can", mix: 0, square: 0, unroll: 0, crush: 0, burst: 0, x: 0, y: 0, z: 0, rx: .18, ry: 0, scale: 1, tint: [1, .353, .122], facet: 0, heat: 0, label: 1, alpha: 1 };
 
 /** Returns null when the device has no WebGL 2, so the page can keep its still picture. */
-export function createScene(canvas, { lite = false } = {}) {
+export async function createScene(canvas, { lite = false } = {}) {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power" });
   if (!gl) return null;
-  const main = program(gl, VS, FS), shade = program(gl, SVS, SFS), nu = lite ? 32 : 64, nv = lite ? 22 : 44, cu = nu / 16, cv = nv / 11, data = [];
+  const [main, shade] = await Promise.all([program(gl, VS, FS), program(gl, SVS, SFS)]); await breathe();
+  const nu = lite ? 32 : 64, nv = lite ? 22 : 44, cu = nu / 16, cv = nv / 11, data = new Float32Array(nu * nv * 42);
+  let n = 0;
   let seed = 7; const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647 * 2 - 1, cells = {};
-  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
-    const c = [Math.floor(i / cu), Math.floor(j / cv)]; const tri = (k) => { const id = c + "|" + k; return cells[id] ||= [rand(), rand(), .4 + Math.abs(rand())]; };
+  for (let j = 0; j < nv; j++) { if (j % 8 === 7) await breathe(); for (let i = 0; i < nu; i++) {
+    const c = [Math.floor(i / cu), Math.floor(j / cv)]; const tri = (k) => { const id = (c[1] * 64 + c[0]) * 2 + k; return cells[id] ||= [rand(), rand(), .4 + Math.abs(rand())]; };
     const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => [a / nu, b / nv]);
-    for (const [index, k] of [0, 1, 2, 0, 2, 3].entries()) { const a = i % cu, b = j % cv, half = a > b || (a === b && index < 3) ? 1 : 0; data.push(...q[k], (c[0] + .5) * cu / nu, (c[1] + .5) * cv / nv, ...tri(half)); }
-  }
-  const count = data.length / 7; gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    for (const [index, k] of [0, 1, 2, 0, 2, 3].entries()) { const a = i % cu, b = j % cv, half = a > b || (a === b && index < 3) ? 1 : 0; const r = tri(half); data[n++] = q[k][0]; data[n++] = q[k][1]; data[n++] = (c[0] + .5) * cu / nu; data[n++] = (c[1] + .5) * cv / nv; data[n++] = r[0]; data[n++] = r[1]; data[n++] = r[2]; }
+  } }
+  const count = data.length / 7; gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
   for (const [i, n, o] of [[0, 2, 0], [1, 2, 8], [2, 3, 16]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 28, o); }
   const flat = gl.createVertexArray(); gl.bindVertexArray(flat); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

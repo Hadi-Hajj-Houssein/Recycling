@@ -17,8 +17,8 @@
 .press:hover span { transform: scale(1.06, .94); }
 html:not([data-live]) .press { visibility: hidden; }
 .still { display: none; }
-[data-still] .still { display: block; position: absolute; right: 4%; top: 50%; transform: translateY(-50%); width: 42%; }
-.act .poster { position: absolute; right: 4%; top: 50svh; transform: translateY(-50%); width: 42%; }
+[data-still] .still { display: block; position: absolute; right: 4%; top: 50%; transform: translateY(-50%); width: 42%; height: auto; }
+.act .poster { position: absolute; right: 4%; top: 50svh; transform: translateY(-50%); width: 42%; height: auto; }
 [data-live] .poster { visibility: hidden; }
 [data-still] .act { min-height: 100svh; }
 .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 4vw, 5rem); width: 100%; }

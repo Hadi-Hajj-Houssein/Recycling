@@ -17,7 +17,7 @@ const squash = (c) => { title.style.fontStretch = `${72 + c * 19}%`; title.style
 async function play() {
   const [{ createScene }, { frame, TINTS }] = await Promise.all([import("/assets/js/scene.js"), import("/assets/js/story.js")]);
   const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || navigator.connection?.saveData;
-  let scene; try { scene = createScene(canvas, { lite: weak }); } catch { scene = null; }
+  let scene; try { scene = await createScene(canvas, { lite: weak }); } catch { scene = null; }
   if (!scene) { document.documentElement.dataset.still = ""; return; }
   let ratio = Math.min(devicePixelRatio || 1, weak ? 1.25 : 2), queued = false, swing = 0, aim = 0, start = 0, slow = 0, before = 0, visible = true, held = false, last = -1;
   const ask = () => { if (!queued && visible) { queued = true; requestAnimationFrame(draw); } };
@@ -48,4 +48,8 @@ async function play() {
   document.documentElement.dataset.live = ""; ask();
 }
 if (reduced.matches) document.documentElement.dataset.still = "";
-else if ("requestIdleCallback" in window) requestIdleCallback(play, { timeout: 1200 }); else setTimeout(play, 300);
+else {
+  // The still picture shows first. The 3D scene starts when the page has loaded and the browser is free.
+  const soon = () => "requestIdleCallback" in window ? requestIdleCallback(play, { timeout: 1500 }) : setTimeout(play, 300);
+  if (document.readyState === "complete") soon(); else addEventListener("load", soon, { once: true });
+}
