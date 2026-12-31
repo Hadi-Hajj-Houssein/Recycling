@@ -746,6 +746,7 @@
 /* ══════════════════════════════════════════
    CONSTANTS & STATE
 ══════════════════════════════════════════ */
+window.API_BASE = window.API_BASE || 'http://127.0.0.1:8000'; // avoid redeclaring — logout.js also defines this
 const MAT_ICONS     = { plastic:'🥤', paper:'📄', glass:'🍶', metal:'🔩', ewaste:'💻', organic:'🌱' };
 const STATUS_LABELS = { enroute:'En Route', assigned:'Assigned', collected:'Collected', delayed:'Delayed' };
 const KNOWN_MATS    = ['plastic','paper','glass','metal','ewaste','organic'];
@@ -792,7 +793,7 @@ function populateSidebar(data) {
 
 async function loadLivePickups() {
     try {
-        const res = await fetch('http://127.0.0.1:8000/company/pending-pickups', { credentials: 'include' });
+        const res = await fetch(`${API_BASE}/company/pending-pickups`, { credentials: 'include' });
         if (res.status === 401) { window.location.href = '/login.html'; return; }
         if (!res.ok) { console.warn('Pickups fetch failed:', res.status); return; }
         const data = await res.json();
@@ -1031,7 +1032,7 @@ function openCancelModal(id, e) {
     const reasonText = document.getElementById('reasonText');
     if (reasonText) reasonText.value = '';
     const confirmBtn = document.getElementById('modalConfirmBtn');
-    if (confirmBtn) confirmBtn.disabled = true;
+    if (confirmBtn) { confirmBtn.disabled = true; confirmBtn.textContent = 'Confirm Cancellation'; }
     document.getElementById('cancelModalOverlay')?.classList.add('show');
 }
 
@@ -1183,19 +1184,38 @@ function initEventListeners() {
 
     document.getElementById('modalConfirmBtn')?.addEventListener('click', async () => {
         if (!cancelTargetId) return;
+
+        const reasonChip = document.querySelector('.reason-chip.active');
+        const reason = reasonChip?.dataset.reason || '';
+        const notes  = document.getElementById('reasonText')?.value.trim() || '';
+        if (!reason) { showToast('Select a reason first', 'error'); return; }
+
+        const confirmBtn = document.getElementById('modalConfirmBtn');
+        if (confirmBtn) { confirmBtn.disabled = true; confirmBtn.textContent = 'Cancelling...'; }
+
         try {
-            const res = await fetch(`/api/requests/${cancelTargetId}/cancel`, { method: 'PATCH' });
-            if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+            const res = await fetch(`${API_BASE}/company/pending-pickups/${cancelTargetId}/cancel`, {
+                method: 'PATCH',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reason, notes })
+            });
+            if (res.status === 401) { window.location.href = '/login.html'; return; }
+            if (!res.ok) {
+                const errBody = await res.json().catch(() => ({}));
+                throw new Error(errBody.detail || `Server responded with ${res.status}`);
+            }
             PICKUPS = PICKUPS.filter(p => String(p.id) !== String(cancelTargetId));
             document.getElementById('cancelModalOverlay')?.classList.remove('show');
             closeDrawerDirect();
             render();
-            showToast('Pickup cancelled', 'success');
+            showToast('Pickup cancelled — user has been notified', 'success');
         } catch (err) {
             console.error('Cancel failed:', err);
-            showToast('Failed to cancel', 'error');
+            showToast(err.message || 'Failed to cancel', 'error');
         } finally {
             cancelTargetId = null;
+            if (confirmBtn) { confirmBtn.disabled = false; confirmBtn.textContent = 'Confirm Cancellation'; }
         }
     });
 

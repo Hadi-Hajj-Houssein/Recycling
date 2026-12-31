@@ -67,8 +67,6 @@ def signup(
 # Add these imports at the top
 
 verification_codes = {}
-SENDER_EMAIL = "ecocycle0000@gmail.com"
-APP_PASSWORD  = "smimkwwukyjsdcjt"
 
 class EmailRequest(BaseModel):
     email: EmailStr
@@ -79,6 +77,9 @@ class VerifyRequest(BaseModel):
 
 @router.post("/send-code")
 def send_code(data: EmailRequest):
+    if not SENDER_EMAIL or not APP_PASSWORD:
+        raise HTTPException(status_code=500, detail="SENDER_EMAIL or APP_PASSWORD is missing from .env")
+
     code = str(random.randint(100000, 999999))
     verification_codes[data.email] = code
 
@@ -88,13 +89,17 @@ def send_code(data: EmailRequest):
     msg["To"]      = data.email
 
     try:
-        server = smtplib.SMTP("smtp.gmail.com", 587)
-        server.starttls()
-        server.login(SENDER_EMAIL, APP_PASSWORD)
-        server.sendmail(SENDER_EMAIL, data.email, msg.as_string())
-        server.quit()
+        with smtplib.SMTP("smtp.gmail.com", 587, timeout=15) as server:
+            server.starttls()
+            server.ehlo()
+            # server.login() tries a second method after a rejection, which hides Gmail's real error
+            server.user = SENDER_EMAIL
+            server.password = APP_PASSWORD.replace(" ", "")
+            server.auth("PLAIN", server.auth_plain)
+            server.sendmail(SENDER_EMAIL, data.email, msg.as_string())
         return {"message": "Verification code sent"}
     except Exception as e:
+        print(f"!!! EMAIL ERROR !!!: {e}")
         raise HTTPException(status_code=500, detail=f"Email sending failed: {str(e)}")
 
 @router.post("/verify-code")

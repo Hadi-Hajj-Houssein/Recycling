@@ -746,6 +746,8 @@
     const API_SIGNUP_URL  = `${API_BASE}/signup-user`;
     const API_SENDCODE    = `${API_BASE}/send-code`;
     const API_VERIFYCODE  = `${API_BASE}/verify-code`;
+    // Set to true to ask for the emailed 6-digit code again before creating the account
+    const EMAIL_VERIFICATION_ENABLED = false;
     const emailRegex      = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     //let pendingFormData = null;   // holds {email, username, password} while verifying
@@ -1102,10 +1104,30 @@
                 showError('Please accept the Terms of Service'); return;
             }
 
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending code...';
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${EMAIL_VERIFICATION_ENABLED ? 'Sending code...' : 'Creating account...'}`;
             btn.disabled  = true;
 
+            let accountCreated = false;
             try {
+                if (!EMAIL_VERIFICATION_ENABLED) {
+                    const fd = new FormData();
+                    fd.append('email', email);
+                    fd.append('username', username);
+                    fd.append('password', password);
+                    fd.append('confirmPassword', confirmPassword);
+
+                    const regRes  = await fetch(API_SIGNUP_URL, { method: 'POST', body: fd });
+                    const regData = await regRes.json().catch(() => ({}));
+                    if (!regRes.ok) {
+                        throw new Error(typeof regData.detail === 'string' ? regData.detail : 'Registration failed');
+                    }
+
+                    accountCreated = true;
+                    showSuccess('Account created! Taking you to login...');
+                    setTimeout(() => window.location.href = 'login.html', 1200);
+                    return;
+                }
+
                 const res = await fetch(API_SENDCODE, {
                     method : 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -1123,8 +1145,9 @@
                 showVerifyStep(email);
 
             } catch (err) {
-                showError(err.message || 'Could not send verification email. Please try again.');
+                showError(err.message || 'Something went wrong. Please try again.');
             } finally {
+                if (accountCreated) return;   // keep the button disabled until the redirect
                 btn.disabled = false;
                 btn.innerHTML = '<span>Create Account</span><i class="fas fa-arrow-right"></i>';
             }
