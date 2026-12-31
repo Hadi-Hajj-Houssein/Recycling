@@ -16,29 +16,25 @@ returns (house number + road) down to the least specific (country), so two
 different addresses in the same city no longer collapse into an identical
 string.
 
-Setup:
-    pip install httpx
-    # In your main FastAPI app file:
-    from geocoding import router as geocoding_router
-    app.include_router(geocoding_router)
-
-Before going to production:
-    - Replace USER_AGENT below with your real app name + a contact email.
-      Nominatim will block/throttle requests that don't identify a real app.
 """
 import time
 import asyncio
 from typing import Annotated
 
 import httpx
+from sqlalchemy.orm import Session
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from functionalities.auth import get_curr_user_id
+from config import CONTACT_EMAIL, PUBLIC_URL
+from db_main import get_db
+from functionalities import limits
+from functionalities.auth import current_user
+from models import User
 
-router = APIRouter(prefix="/geo", tags=["geocoding"])
+router = APIRouter(prefix="/api/geo", tags=["geocoding"])
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/reverse"
-USER_AGENT = "EcoCycle/1.0 (ecocycle0000@gmail.com)"
+USER_AGENT = f"EcoCollect/1.0 ({PUBLIC_URL}; {CONTACT_EMAIL or 'no contact set'})"
 
 # ── Rate limiting (Nominatim allows ~1 req/sec, shared across ALL your users) ──
 _last_request_time = 0.0
@@ -109,12 +105,18 @@ async def _throttled_get(params: dict) -> dict:
     return resp.json()
 
 
+def _area(address: dict) -> str:
+    return next((address[k] for k in ("city", "town", "village", "municipality", "county") if address.get(k)), "")
+
+
 @router.post("/reverse")
 async def reverse_geocode(
     payload: ReverseGeocodeRequest,
-    user_id: int = Depends(get_curr_user_id),
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
 ):
     """Turn lat/lng into a human-readable, building-level location string."""
+    limits.hit(db, 20, 60, "geo", str(user.id))
     key = _cache_key(payload.latitude, payload.longitude)
     cached = _cache.get(key)
     if cached and (time.time() - cached[0] < _CACHE_TTL):
@@ -149,8 +151,11 @@ async def reverse_geocode(
 
     result = {
         "location": formatted or None,
+        "area": _area(address),
         "latitude": payload.latitude,
         "longitude": payload.longitude,
     }
+    if len(_cache) > 2000:
+        _cache.clear()
     _cache[key] = (time.time(), result)
     return result

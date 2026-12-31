@@ -1,6 +1,13 @@
 .venv/
+venv/
 .env
+.env.*
+!.env.example
 __pycache__/
 *.pyc
+.pytest_cache/
 *.db
+*.exe
+.cph/
 .vscode/
+backups/
